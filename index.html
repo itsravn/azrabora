@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>💌 Sana bir şey var</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: linear-gradient(160deg, #ffdde1 0%, #ee9ca7 50%, #c471ed 100%);
+    background-size: 200% 200%;
+    animation: bg 10s ease infinite;
+    color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    text-align: center;
+    user-select: none;
+  }
+  @keyframes bg { 0%,100% { background-position: 0% 0%; } 50% { background-position: 100% 100%; } }
+
+  .step {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 28px; padding: 24px; z-index: 1;
+    opacity: 0; pointer-events: none;
+    transform: scale(.85);
+    transition: opacity .5s, transform .5s;
+  }
+  .step.active { opacity: 1; pointer-events: auto; transform: scale(1); }
+  .step.out { opacity: 0; transform: scale(1.3) rotate(4deg); }
+
+  h1 { font-size: 30px; line-height: 1.3; text-shadow: 0 3px 12px rgba(0,0,0,.18); }
+  p.small { font-size: 16px; opacity: .9; }
+
+  .box {
+    width: 140px; height: 140px; border-radius: 26px;
+    background: rgba(255,255,255,.25);
+    border: 3px solid rgba(255,255,255,.7);
+    backdrop-filter: blur(6px);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 64px; cursor: pointer;
+    box-shadow: 0 10px 30px rgba(0,0,0,.15);
+    transition: transform .15s;
+  }
+  .box:active { transform: scale(.92); }
+  .pulse { animation: pulse 1.4s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+  .wiggle { animation: wiggle 1.2s ease-in-out infinite; }
+  @keyframes wiggle { 0%,100% { transform: rotate(0); } 20% { transform: rotate(-10deg); } 40% { transform: rotate(10deg); } 60% { transform: rotate(-6deg); } 80% { transform: rotate(6deg); } }
+  .shake { animation: shake .4s; }
+  @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-14px); } 75% { transform: translateX(14px); } }
+
+  .row { display: flex; gap: 24px; }
+
+  .btn {
+    padding: 16px 34px; font-size: 20px; font-weight: 700; border: none; border-radius: 999px;
+    background: #fff; color: #d6336c; box-shadow: 0 8px 20px rgba(0,0,0,.15);
+    cursor: pointer; transition: left .25s, top .25s;
+  }
+  .btn.no { background: rgba(255,255,255,.3); color: #fff; }
+
+  #final h1 { font-size: 40px; }
+  .big-heart { font-size: 110px; animation: beat 1s ease-in-out infinite; }
+  @keyframes beat { 0%,100% { transform: scale(1); } 15% { transform: scale(1.25); } 30% { transform: scale(1); } 45% { transform: scale(1.18); } }
+  .letter { display: inline-block; opacity: 0; transform: translateY(30px); animation: pop .5s forwards; }
+  @keyframes pop { to { opacity: 1; transform: translateY(0); } }
+
+  .float {
+    position: fixed; bottom: -60px; pointer-events: none; z-index: 0;
+    animation: rise linear forwards;
+  }
+  @keyframes rise {
+    to { transform: translateY(-120vh) rotate(360deg); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 1 -->
+<div class="step active" id="s1">
+  <h1>Sakın bu kutuya<br>tıklama 🙅‍♀️</h1>
+  <div class="box pulse" onclick="next(2)">🎁</div>
+  <p class="small">ciddiyim bak</p>
+</div>
+
+<!-- 2 -->
+<div class="step" id="s2">
+  <h1>Tıkladın di mi 😤<br>Tamam o zaman…<br>sağdaki kutuya tıkla</h1>
+  <div class="row">
+    <div class="box" id="wrongBox" onclick="wrong(this)">📦</div>
+    <div class="box wiggle" onclick="next(3)">📦</div>
+  </div>
+  <p class="small" id="hint2">&nbsp;</p>
+</div>
+
+<!-- 3 -->
+<div class="step" id="s3">
+  <h1>Aferin 👏<br>Şimdi bu kalbe<br>3 kere dokun</h1>
+  <div class="box pulse" id="tapHeart" onclick="tapHeart()">🤍</div>
+  <p class="small" id="tapCount">0 / 3</p>
+</div>
+
+<!-- 4 -->
+<div class="step" id="s4">
+  <h1>Az kaldı…<br>içinde bir kutu daha var 🪆</h1>
+  <div class="box wiggle" onclick="next(5)">🪆</div>
+  <p class="small">matruşka gibi işte 😌</p>
+</div>
+
+<!-- 5 -->
+<div class="step" id="s5">
+  <h1>Son soru:<br>Hazır mısın? 🥺</h1>
+  <div class="row" style="position:relative">
+    <button class="btn" onclick="finale()">Evet 💖</button>
+    <button class="btn no" id="noBtn">Hayır</button>
+  </div>
+</div>
+
+<!-- FINAL -->
+<div class="step" id="final">
+  <div class="big-heart">❤️</div>
+  <h1 id="finalText"></h1>
+  <p class="small" id="finalSub" style="opacity:0;transition:opacity 1s">hem de çoook 💕</p>
+</div>
+
+<script>
+  let current = 1;
+  function next(n) {
+    const cur = document.getElementById(current === 'final' ? 'final' : 's' + current);
+    cur.classList.add('out');
+    cur.classList.remove('active');
+    burst(['✨','💖','⭐'], 8);
+    setTimeout(() => {
+      cur.classList.remove('out');
+      const el = document.getElementById(n === 'final' ? 'final' : 's' + n);
+      el.classList.add('active');
+      current = n;
+    }, 350);
+  }
+
+  const wrongMsgs = ['O sol 🙄', 'Sağ diğer taraf 😂', 'Bebeğim sağ…', 'Hadi ama 😭'];
+  let wi = 0;
+  function wrong(el) {
+    el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
+    document.getElementById('hint2').textContent = wrongMsgs[wi++ % wrongMsgs.length];
+  }
+
+  let taps = 0;
+  function tapHeart() {
+    taps++;
+    const h = document.getElementById('tapHeart');
+    h.textContent = ['🤍','🩷','💗','❤️'][taps];
+    h.style.transform = 'scale(' + (1 + taps * .15) + ')';
+    document.getElementById('tapCount').textContent = taps + ' / 3';
+    burst(['💗'], 4);
+    if (taps >= 3) setTimeout(() => next(4), 400);
+  }
+
+  // Hayır butonu kaçıyor
+  const no = document.getElementById('noBtn');
+  const noTexts = ['Emin misin?', 'Yakalayamazsın 😜', 'Olmaz ki', 'Evet\'e bas 🙈'];
+  let ni = 0;
+  function runAway(e) {
+    e.preventDefault();
+    no.style.position = 'fixed';
+    no.style.left = (20 + Math.random() * (window.innerWidth - 180)) + 'px';
+    no.style.top = (80 + Math.random() * (window.innerHeight - 200)) + 'px';
+    no.textContent = noTexts[ni++ % noTexts.length];
+  }
+  no.addEventListener('touchstart', runAway, { passive: false });
+  no.addEventListener('mouseenter', runAway);
+  no.addEventListener('click', runAway);
+
+  function finale() {
+    no.style.display = 'none';
+    next('final');
+    const text = 'Bora seni çok seviyor';
+    const t = document.getElementById('finalText');
+    t.innerHTML = '';
+    let i = 0;
+    text.split(' ').forEach(word => {
+      const w = document.createElement('span');
+      w.style.whiteSpace = 'nowrap';
+      w.style.display = 'inline-block';
+      w.style.margin = '0 6px';
+      [...word].forEach(ch => {
+        const s = document.createElement('span');
+        s.className = 'letter';
+        s.textContent = ch;
+        s.style.animationDelay = (0.6 + i++ * 0.07) + 's';
+        w.appendChild(s);
+      });
+      i++;
+      t.appendChild(w);
+    });
+    setTimeout(() => document.getElementById('finalSub').style.opacity = 1, 600 + text.length * 70 + 400);
+    if (navigator.vibrate) navigator.vibrate([100, 60, 100]);
+    setInterval(() => burst(['❤️','💕','💖','💘','🌹'], 3), 400);
+  }
+
+  function burst(emojis, count) {
+    for (let i = 0; i < count; i++) {
+      const f = document.createElement('div');
+      f.className = 'float';
+      f.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      f.style.left = Math.random() * 100 + 'vw';
+      f.style.fontSize = (20 + Math.random() * 26) + 'px';
+      f.style.animationDuration = (3 + Math.random() * 3) + 's';
+      document.body.appendChild(f);
+      setTimeout(() => f.remove(), 6500);
+    }
+  }
+
+  // arka planda hafif hafif kalpler
+  setInterval(() => burst(['🤍','💗'], 1), 1200);
+</script>
+</body>
+</html>
